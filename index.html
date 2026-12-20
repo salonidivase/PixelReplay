@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="PixelReplay is a 16 by 16 pixel art studio with branching undo and redo history and animated time-lapse replay.">
+  <title>PixelReplay — Pixel Art Studio</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="PixelReplay home">
+        <span class="brand-mark" aria-hidden="true">▦</span>
+        <span><strong>PIXELREPLAY</strong><small>16 × 16 PIXEL ART STUDIO</small></span>
+      </a>
+      <div class="top-status"><span class="status-dot"></span><span id="saveStatus" aria-live="polite">All changes saved</span></div>
+    </header>
+
+    <section class="intro">
+      <div>
+        <p class="eyebrow">CREATIVE WORKSPACE / 001</p>
+        <h1>Make it pixel.<br><span>Make it replay.</span></h1>
+        <p class="intro-copy">A tiny canvas for big ideas. Paint, rewind, branch your edits, and watch every stroke come back to life.</p>
+      </div>
+      <div class="intro-stats" aria-label="Board information">
+        <div><strong>16 × 16</strong><span>GRID SIZE</span></div>
+        <div><strong id="paintedCount">0</strong><span>PAINTED PIXELS</span></div>
+        <div><strong id="actionCount">0</strong><span>STROKES</span></div>
+      </div>
+    </section>
+
+    <section class="workspace" aria-label="Pixel art workspace">
+      <section class="board-panel panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">01 / ARTBOARD</p><h2>Your canvas</h2></div>
+          <span class="dimension-tag">256 CELLS</span>
+        </div>
+        <div class="board-wrap">
+          <div id="pixelGrid" class="pixel-grid" role="grid" aria-label="16 by 16 pixel art grid" aria-rowcount="16" aria-colcount="16"></div>
+        </div>
+        <div class="board-footer">
+          <span><i class="legend-dot"></i> Click or drag to paint</span>
+          <span id="toolReadout">TOOL: BRUSH</span>
+        </div>
+      </section>
+
+      <aside class="tools-column">
+        <section class="panel tool-panel">
+          <div class="panel-heading compact"><div><p class="eyebrow">02 / TOOLS</p><h2>Paint controls</h2></div></div>
+          <div class="tool-switch" role="group" aria-label="Drawing tools">
+            <button class="tool-button active" id="brushTool" type="button" aria-pressed="true"><span>✎</span> Brush</button>
+            <button class="tool-button" id="eraserTool" type="button" aria-pressed="false"><span>⌫</span> Eraser</button>
+          </div>
+          <label class="field-label" for="customColor">Custom color</label>
+          <div class="color-current">
+            <input id="customColor" type="color" value="#8b7cff" aria-label="Choose custom paint color">
+            <span id="colorHex">#8B7CFF</span>
+          </div>
+          <p class="field-label palette-label">Quick palette</p>
+          <div id="palette" class="palette" role="group" aria-label="Color palette">
+            <button class="swatch selected" type="button" data-color="#8b7cff" aria-label="Violet" aria-pressed="true" style="--swatch:#8b7cff"></button>
+            <button class="swatch" type="button" data-color="#ff6f91" aria-label="Pink" aria-pressed="false" style="--swatch:#ff6f91"></button>
+            <button class="swatch" type="button" data-color="#ffb86b" aria-label="Orange" aria-pressed="false" style="--swatch:#ffb86b"></button>
+            <button class="swatch" type="button" data-color="#f5d76e" aria-label="Yellow" aria-pressed="false" style="--swatch:#f5d76e"></button>
+            <button class="swatch" type="button" data-color="#65d6a6" aria-label="Mint" aria-pressed="false" style="--swatch:#65d6a6"></button>
+            <button class="swatch" type="button" data-color="#62b6ff" aria-label="Blue" aria-pressed="false" style="--swatch:#62b6ff"></button>
+            <button class="swatch" type="button" data-color="#f3f4f8" aria-label="White" aria-pressed="false" style="--swatch:#f3f4f8"></button>
+            <button class="swatch" type="button" data-color="#30394f" aria-label="Slate" aria-pressed="false" style="--swatch:#30394f"></button>
+          </div>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-heading compact"><div><p class="eyebrow">03 / HISTORY</p><h2>Time controls</h2></div></div>
+          <div class="history-buttons">
+            <button id="undoButton" class="action-button" type="button" disabled><span>↶</span> Undo <kbd>Ctrl Z</kbd></button>
+            <button id="redoButton" class="action-button" type="button" disabled><span>↷</span> Redo <kbd>Ctrl Y</kbd></button>
+          </div>
+          <div class="history-meter">
+            <div><span>APPLIED STROKES</span><strong id="historyPosition">0 / 0</strong></div>
+            <div class="meter-track"><span id="historyProgress"></span></div>
+          </div>
+          <div class="replay-controls">
+            <label class="field-label" for="replaySpeed">Replay speed</label>
+            <select id="replaySpeed">
+              <option value="1">1× · Relaxed</option>
+              <option value="2" selected>2× · Standard</option>
+              <option value="4">4× · Fast</option>
+            </select>
+          </div>
+          <button id="replayButton" class="primary-button" type="button"><span>▶</span> Replay artwork</button>
+          <p id="replayStatus" class="replay-status" aria-live="polite">Ready to replay your strokes.</p>
+        </section>
+
+        <section class="panel utility-panel">
+          <div class="panel-heading compact"><div><p class="eyebrow">04 / EXPORT</p><h2>Finish up</h2></div></div>
+          <div class="utility-buttons">
+            <button id="clearButton" class="danger-button" type="button">Clear board</button>
+            <button id="exportButton" class="subtle-button" type="button">Export PNG ↗</button>
+          </div>
+          <p class="micro-copy">Your artwork and history are saved automatically in this browser.</p>
+        </section>
+      </aside>
+    </section>
+    <footer class="footer"><span>PIXELREPLAY / BUILT WITH VANILLA JS</span><span>PAINT A LITTLE. REPLAY A LOT.</span></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
